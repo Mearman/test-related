@@ -1,3 +1,7 @@
+## <small>1.0.2 (2026-01-23)</small>
+
+* docs: reference typecheck-files package in lint-staged example ([753a058](https://github.com/Mearman/test-related/commit/753a058))
+
 ## <small>1.0.1 (2026-01-23)</small>
 
 * style: format CHANGELOG.md with Prettier ([cac3c27](https://github.com/Mearman/test-related/commit/cac3c27))
