@@ -40,7 +40,7 @@ export function findRelatedTests(changedFiles: string[], options: Options = {}):
 	const cwd = options.cwd ?? process.cwd();
 	const testDirs = options.testDirs ?? ["test", "src"];
 	const sourceDirs = options.sourceDirs ?? ["src"];
-	const alwaysRunPatterns = options.alwaysRunPatterns ?? ["*.integration.test.ts"];
+	const alwaysRunPatterns = options.alwaysRunPatterns ?? ["*.integration.test.ts", "*.e2e.test.ts"];
 
 	if (changedFiles.length === 0) {
 		return { testFiles: [], skipped: true, reason: "No changed files provided" };
@@ -197,6 +197,7 @@ function extractImports(filePath: string): Map<string, ImportInfo> {
 			}
 		}
 
+		// Track namespace property access: utils.methodName
 		if (ts.isPropertyAccessExpression(node) && ts.isIdentifier(node.expression)) {
 			const alias = node.expression.text;
 			const property = node.name.text;
@@ -211,6 +212,72 @@ function extractImports(filePath: string): Map<string, ImportInfo> {
 						info.namespaceAccess.set(alias, accessSet);
 					}
 					accessSet.add(property);
+				}
+			}
+		}
+
+		// Track namespace element access: utils['methodName']
+		if (ts.isElementAccessExpression(node) && ts.isIdentifier(node.expression)) {
+			const alias = node.expression.text;
+			const modulePath = namespaceAliases.get(alias);
+			if (modulePath) {
+				const info = imports.get(modulePath);
+				if (info && ts.isStringLiteral(node.argumentExpression)) {
+					let accessSet = info.namespaceAccess.get(alias);
+					if (!accessSet) {
+						accessSet = new Set();
+						info.namespaceAccess.set(alias, accessSet);
+					}
+					accessSet.add(node.argumentExpression.text);
+				}
+			}
+		}
+
+		// Track destructuring from namespace imports: const { add, sub } = utils
+		if (
+			ts.isVariableDeclaration(node) &&
+			ts.isObjectBindingPattern(node.name) &&
+			node.initializer &&
+			ts.isIdentifier(node.initializer)
+		) {
+			const alias = node.initializer.text;
+			const modulePath = namespaceAliases.get(alias);
+			if (modulePath) {
+				const info = imports.get(modulePath);
+				if (info) {
+					let accessSet = info.namespaceAccess.get(alias);
+					if (!accessSet) {
+						accessSet = new Set();
+						info.namespaceAccess.set(alias, accessSet);
+					}
+					// Track all destructured properties
+					for (const element of node.name.elements) {
+						if (ts.isBindingElement(element) && ts.isIdentifier(element.name)) {
+							accessSet.add(element.name.text);
+						}
+					}
+				}
+			}
+		}
+
+		// Track type references on namespace imports: utils.MyType
+		if (ts.isTypeReferenceNode(node) && ts.isQualifiedName(node.typeName)) {
+			const left = node.typeName.left;
+			const right = node.typeName.right;
+			if (ts.isIdentifier(left) && ts.isIdentifier(right)) {
+				const alias = left.text;
+				const typeName = right.text;
+				const modulePath = namespaceAliases.get(alias);
+				if (modulePath) {
+					const info = imports.get(modulePath);
+					if (info) {
+						let accessSet = info.namespaceAccess.get(alias);
+						if (!accessSet) {
+							accessSet = new Set();
+							info.namespaceAccess.set(alias, accessSet);
+						}
+						accessSet.add(typeName);
+					}
 				}
 			}
 		}
@@ -238,6 +305,9 @@ function getExports(filePath: string): Set<string> {
 			if (ts.isFunctionDeclaration(node) || ts.isClassDeclaration(node)) {
 				if (node.name) {
 					exports.add(node.name.text);
+				} else {
+					// Anonymous export: export default function() {}
+					exports.add("default");
 				}
 			} else if (ts.isVariableStatement(node)) {
 				for (const decl of node.declarationList.declarations) {
