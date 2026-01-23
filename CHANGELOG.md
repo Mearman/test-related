@@ -1,3 +1,9 @@
+## <small>1.0.1 (2026-01-23)</small>
+
+* style: format CHANGELOG.md with Prettier ([cac3c27](https://github.com/Mearman/test-related/commit/cac3c27))
+* chore: add ESLint markdown and JSONC plugins ([43413ec](https://github.com/Mearman/test-related/commit/43413ec))
+* chore: configure ESLint for TypeScript, Markdown, and JSON files ([95d4a92](https://github.com/Mearman/test-related/commit/95d4a92))
+
 ## 1.0.0 (2026-01-23)
 
 - docs: add project documentation ([77f99ee](https://github.com/Mearman/test-related/commit/77f99ee))
