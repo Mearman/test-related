@@ -1,3 +1,7 @@
+## 1.1.0 (2026-01-23)
+
+* feat: improve namespace import tracking and fix default export detection ([152a74f](https://github.com/Mearman/test-related/commit/152a74f))
+
 ## <small>1.0.3 (2026-01-23)</small>
 
 * chore: add typecheck-files as devDependency ([147c744](https://github.com/Mearman/test-related/commit/147c744))

@@ -1,6 +1,6 @@
 {
 	"name": "test-related",
-	"version": "1.0.3",
+	"version": "1.1.0",
 	"description": "Run tests related to changed source files using AST-based dependency analysis",
 	"type": "module",
 	"bin": "./dist/cli.js",
