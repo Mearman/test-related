@@ -35,6 +35,7 @@ pnpm add -D test-related
   "lint-staged": {
     "src/**/*.ts": [
       "eslint --fix",
+      "typecheck-files",
       "test-related"
     ],
     "test/**/*.ts": [
@@ -44,6 +45,8 @@ pnpm add -D test-related
   }
 }
 ```
+
+> **Tip:** [typecheck-files](https://www.npmjs.com/package/typecheck-files) type-checks only changed files while respecting your `tsconfig.json`—perfect for fast pre-commit workflows.
 
 ### CLI
 
