@@ -1,3 +1,9 @@
+## <small>1.0.3 (2026-01-23)</small>
+
+* chore: add typecheck-files as devDependency ([147c744](https://github.com/Mearman/test-related/commit/147c744))
+* chore: update package lock ([29612f0](https://github.com/Mearman/test-related/commit/29612f0))
+* refactor: simplify ESLint config to use jsonc presets ([6a02602](https://github.com/Mearman/test-related/commit/6a02602))
+
 ## <small>1.0.2 (2026-01-23)</small>
 
 * docs: reference typecheck-files package in lint-staged example ([753a058](https://github.com/Mearman/test-related/commit/753a058))
